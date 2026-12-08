@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import revueltoUrl from './assets/revuelto-web.glb?url'; // Copia optimizada de lambo.glb.
+import revueltoUrl from './assets/lambo1-web.glb?url'; // Copia optimizada de lambo1.glb.
 
 const stage = document.querySelector('#auto-stage');
 const details = document.querySelector('#stage-details');

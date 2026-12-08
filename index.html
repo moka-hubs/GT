@@ -6,112 +6,14 @@
     <meta name="theme-color" content="#191919">
     <meta name="description" content="El sitio de TioTitoGT: autos, cultura motor y Tito Games. Conoce su historia y conecta con él.">
     <title>TioTitoGT — La vida a todo motor</title>
-    <link rel="icon" href="logo.png" type="image/svg+xml">
-    <link rel="preload" href="assets/barlow-condensed-800-italic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/assets/revuelto-web.glb" as="fetch" crossorigin fetchpriority="high">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="preload" href="/assets/barlow-condensed-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/revuelto-poster.webp" as="image" fetchpriority="high">
+    <link rel="preload" href="/assets/lambo1-web.glb" as="fetch" crossorigin fetchpriority="high">
+    <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
-    <a class="skip" href="#inicio">Saltar al contenido</a>
-    <header class="site-header">
-      <div class="header-inner wrap">
-        <a class="brand" href="#inicio" aria-label="TioTitoGT, inicio">
-          <img src="logo.png" alt="" width="60" height="55">
-          <span>TioTito<span class="brand-gt">GT</span></span>
-        </a>
-        <nav aria-label="Navegación principal">
-          <a href="#inicio" aria-current="location">Inicio</a>
-          <a href="#historia">Su historia</a>
-          <a href="#contacto">Contacto</a>
-          <a href="#titogames"> TitoGames</a>
-        </nav>
-      </div>
-    </header>
-
-    <main id="inicio" tabindex="-1">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-stage" id="auto-stage">
-          <img class="hero-poster" src="assets/revuelto-poster.webp" alt="Lamborghini Revuelto naranja" fetchpriority="high" width="960" height="660">
-        </div>
-        <div class="hero-inner wrap">
-          <div class="hero-copy" data-reveal>
-            <p class="hero-kicker"><span></span> Cultura motor desde Chile</p>
-            <h2 id="hero-title">La vida a<br>todo motor.</h2>
-            <p class="hero-description">Autos, pista y todo lo que pasa detrás del volante con el Tío Tito.</p>
-            <a class="button button-primary" href="#historia">
-              Conoce su historia
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
-            </a>
-          </div>
-          <div class="hero-rail">
-            <a class="hero-next" href="#historia">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
-              Su historia
-            </a>
-            <div class="stage-details" id="stage-details" hidden>
-              <p class="stage-note"><span aria-hidden="true"></span> Lamborghini Revuelto</p>
-              <p id="auto-controls" class="stage-controls"></p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="story" id="historia" aria-labelledby="story-title">
-        <div class="story-inner wrap" data-reveal>
-          <div class="story-copy">
-            <p class="section-label"><span></span> Su historia</p>
-            <h2 id="story-title">Al volante<br>con el Tío Tito.</h2>
-            <p>Héctor Hernán Peña Meneses, más conocido como el Tío Tito, es un ingeniero industrial, empresario y creador de contenido chileno. Antes de dedicarse a las redes, trabajó en logística y operaciones.</p>
-
-            <h3>Los primeros videos: un Camaro y TikTok</h3>
-            <p>Durante la pandemia empezó a publicar videos sobre su Chevrolet Camaro modificado. En sus transmisiones de TikTok, sus seguidores le decían «tío» al pedirle que mostrara sus autos. De ahí surgió el apodo que terminó adoptando en redes.</p>
-
-            <h3>De los videos a los encuentros tuerca</h3>
-            <p>Su contenido se amplió a los deportivos, las modificaciones mecánicas y las opiniones sobre autos de uso diario. También se involucró en la organización de encuentros automotrices como Fast Fest.</p>
-
-            <h3>Tito Games en YouTube</h3>
-            <p>En septiembre de 2026 estrenó Tito Games en su canal de YouTube. Inspirado en <i>Beast Games</i>, el programa reunió a 400 participantes en pruebas de habilidad y estrategia.</p>
-            <a class="text-link" href="https://www.youtube.com/@tiotitogt">Ver su canal de YouTube <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" /></svg></a>
-          </div>
-          <figure class="story-portrait">
-            <img src="assets/tio-tito-13c.webp" alt="Héctor Peña, el Tío Tito, sentado en el estudio de Only Comparini" width="800" height="450" loading="lazy" decoding="async">
-            <figcaption>Imagen de <a href="https://www.13.cl/c/programas/only-comparini/capitulos/tio-tito-conoce-al-influencer-automotriz-que-prepara-reality">Only Comparini, 13C</a></figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section class="contact" id="contacto" aria-labelledby="contact-title">
-        <div class="contact-inner wrap" data-reveal>
-          <div>
-            <p class="section-label"><span></span> Contacto</p>
-            <h2 id="contact-title">Hablemos de autos.</h2>
-            <p>Para colaboraciones, eventos o ideas, escríbele al Tío Tito por Instagram.</p>
-          </div>
-          <a class="button button-primary" href="https://www.instagram.com/tiotitogt3/">
-            Escribir por Instagram
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" /></svg>
-          </a>
-        </div>
-      </section>
-
-      <section class="titogames" id="titogames" aria-labelledby="games_title">
-        <div data-reveal>
-
-        </div>
-
-
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="footer-inner wrap" data-reveal>
-        <a class="brand" href="#inicio" aria-label="TioTitoGT, volver al inicio">
-          <img src="logo.png" alt="" width="60" height="55">
-          <span>TioTito<span class="brand-gt">GT</span></span>
-        </a>
-        <a href="#inicio">Volver al inicio <span aria-hidden="true">↑</span></a>
-      </div>
-    </footer>
-    <script type="module" src="/script.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/main.jsx"></script>
   </body>
 </html>
