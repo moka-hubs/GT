@@ -1,20 +1,21 @@
 @font-face {
-  font-family: Barlow;
-  src: url("assets/barlow-400.woff2") format("woff2");
+  font-family: Saira;
+  src: url("assets/saira-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Saira;
+  src: url("assets/saira-italic-latin.woff2") format("woff2");
   font-weight: 400;
+  font-style: italic;
   font-display: swap;
 }
 
 @font-face {
-  font-family: Barlow;
-  src: url("assets/barlow-600.woff2") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Barlow Condensed";
-  src: url("assets/barlow-condensed-800-italic.woff2") format("woff2");
+  font-family: "Saira Display";
+  src: url("assets/saira-display-italic.woff2") format("woff2");
   font-weight: 800;
   font-style: italic;
   font-display: swap;
@@ -28,7 +29,8 @@
   --metal: #ced0ce;
   --orange: #f15025;
   --line: color-mix(in srgb, var(--metal) 24%, transparent);
-  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --display: "Saira Display", "Arial Narrow", sans-serif;
+  --body-font: Saira, system-ui, sans-serif;
   --gutter: clamp(1.25rem, 6vw, 6rem);
   --header-height: calc(4.75rem + 1px);
 }
@@ -44,7 +46,7 @@ body {
   margin: 0;
   background: var(--ink);
   color: var(--white);
-  font: 1rem/1.5 Barlow, sans-serif;
+  font: 1rem/1.55 var(--body-font);
 }
 
 h1, h2, p { margin: 0; }
@@ -202,14 +204,14 @@ nav a[aria-current]::after {
 }
 
 h1, h2 {
-  font: italic 800 clamp(3rem, 7vw, 6.5rem)/0.88 var(--display);
+  font: italic 800 clamp(2.85rem, 6.6vw, 6rem)/0.95 var(--display);
   letter-spacing: -0.025em;
   text-transform: uppercase;
 }
 
 h1 {
   margin: 0.16em 0 0.24em;
-  font-size: clamp(5rem, 9.6vw, 9.75rem);
+  font-size: clamp(4.25rem, 7.8vw, 7.25rem);
 }
 
 .hero-description {
@@ -260,7 +262,7 @@ svg {
   font-size: 0.875rem;
 }
 
-.hero-next, .stage-note, .text-link {
+.hero-next, .text-link {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -268,16 +270,34 @@ svg {
 
 .hero-next:hover, .footer-inner > a:last-child:hover { color: var(--orange); }
 
-.stage-details { text-align: right; }
-.stage-note { font-weight: 600; }
-.stage-controls { color: var(--metal); }
-
-.stage-note span {
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 1px solid var(--orange);
-  border-radius: 50%;
+.stage-details {
+  margin-inline-start: auto;
+  text-align: right;
+  pointer-events: auto;
 }
+
+.car-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.car-selector select {
+  min-height: 2.5rem;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--white);
+  font: inherit;
+}
+
+.car-selector select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.stage-controls { color: var(--metal); }
 
 .story, .contact {
   color-scheme: light;
@@ -458,7 +478,7 @@ a.contact-channel:hover { background: var(--white); }
     padding-block: 2.5rem 17rem;
   }
 
-  h1 { font-size: clamp(4rem, 13vw, 7rem); }
+  h1 { font-size: clamp(3.25rem, 14vw, 5rem); }
   .story-inner {
     grid-template-columns: 1fr;
     grid-template-areas: "copy" "portrait";
@@ -470,15 +490,18 @@ a.contact-channel:hover { background: var(--white); }
 
 @media (max-width: 30rem) {
   :root { --header-height: calc(5.5rem + 1px); }
-  .header-inner { display: grid; gap: 0; min-height: 5.5rem; }
+  .header-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 5.5rem; }
   .brand { gap: 0.35rem; font-size: 1.5rem; }
   .brand img { width: 1.15rem; height: 1.15rem; }
   .header-inner .brand { justify-self: start; margin-block: 0.5rem; }
   nav { justify-content: space-between; gap: 0.5rem; }
   nav a { font-size: 0.875rem; min-height: 2.75rem; }
-  h1 { font-size: clamp(3.5rem, 14vw, 4.5rem); }
   .footer-inner { flex-wrap: wrap; padding-block: 1rem; }
   .model-credit, .footer-copyright { order: 1; width: 100%; }
+}
+
+@media (max-width: 24rem) {
+  .hero-next { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { observeLanding } from './script.js';
 import logo from './logo.png';
-import carPoster from './assets/revuelto-poster.webp';
+import Hero from './Hero.jsx';
 import portrait from './assets/tio-tito-13c.webp';
 import gamesLogo from './assets/tito-games-logo.webp';
 
@@ -30,32 +30,7 @@ export default function Landing({ sections }) {
     </header>
 
     <main id="inicio" tabIndex={-1}>
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-stage" id="auto-stage">
-          <img className="hero-poster" src={carPoster} alt="Lamborghini Revuelto naranja" fetchPriority="high" width="960" height="660" />
-        </div>
-        <div className="hero-inner wrap">
-          <div className="hero-copy" data-reveal>
-            <p className="hero-kicker"><span></span> Cultura motor desde Chile</p>
-            <h2 id="hero-title">La vida a<br />todo motor.</h2>
-            <p className="hero-description">Autos, pista y todo lo que pasa detrás del volante con el Tío Tito.</p>
-            <Link className="button button-primary" to="/historia">
-              Conoce su historia
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
-            </Link>
-          </div>
-          <div className="hero-rail">
-            <Link className="hero-next" to="/historia">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
-              Su historia
-            </Link>
-            <div className="stage-details" id="stage-details" hidden>
-              <p className="stage-note"><span aria-hidden="true"></span> Lamborghini Revuelto</p>
-              <p id="auto-controls" className="stage-controls"></p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Hero />
 
       <section className="story" id="historia" tabIndex={-1} aria-labelledby="story-title">
         <div className="story-inner wrap" data-reveal>
@@ -143,6 +118,7 @@ export default function Landing({ sections }) {
           <span>TioTito<span className="brand-gt">GT</span></span>
         </Link>
         <p className="footer-copyright">Copyright © 2026 Tito GT</p>
+        <p className="model-credit">Ferrari 3D adaptado de <a href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6">vicent091036</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</p>
         <Link to="/">Volver al inicio <span aria-hidden="true">↑</span></Link>
       </div>
     </footer>

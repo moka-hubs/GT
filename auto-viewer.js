@@ -2,13 +2,6 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import revueltoUrl from './assets/lambo1-web.glb?url'; // Copia optimizada de lambo1.glb.
-
-const stage = document.querySelector('#auto-stage');
-const details = document.querySelector('#stage-details');
-const controls = document.querySelector('#auto-controls');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const hover = matchMedia('(any-hover: hover)');
 
 function createContactShadow(size, scale) {
   const textureCanvas = document.createElement('canvas');
@@ -34,20 +27,17 @@ function createContactShadow(size, scale) {
   return shadow;
 }
 
-async function mountViewer(renderer) {
-  const { scene: car } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(revueltoUrl);
-  const bounds = new THREE.Box3().setFromObject(car);
-  const center = bounds.getCenter(new THREE.Vector3());
-  const size = bounds.getSize(new THREE.Vector3());
-  const scale = 3.8 / Math.max(size.x, size.y, size.z);
-  car.scale.multiplyScalar(scale);
-  car.position.sub(center.multiplyScalar(scale));
-
+export function createAutoViewer(stage) {
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const models = new Map();
   const scene = new THREE.Scene();
   const pivot = new THREE.Group();
-  pivot.add(car);
-  const shadow = createContactShadow(size, scale);
-  scene.add(pivot, shadow);
+  scene.add(pivot);
+  let shadow;
+  let currentRequest = 0;
+  let disposed = false;
 
   const room = new RoomEnvironment();
   const reflections = new THREE.PMREMGenerator(renderer);
@@ -70,8 +60,7 @@ async function mountViewer(renderer) {
   canvas.className = 'auto-viewer';
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Modelo 3D del Lamborghini Revuelto');
-  canvas.setAttribute('aria-describedby', controls.id);
+  canvas.setAttribute('aria-describedby', 'auto-controls');
 
   const restYaw = -0.93;
   const restPitch = 0.04;
@@ -83,7 +72,6 @@ async function mountViewer(renderer) {
   let lastX = 0;
   let frame = 0;
   let lastFrame = 0;
-  let hasRendered = false;
 
   function render(time) {
     frame = 0;
@@ -96,13 +84,8 @@ async function mountViewer(renderer) {
       pivot.rotation.y = yaw;
       pivot.rotation.x = pitch;
     }
-    shadow.rotation.y = pivot.rotation.y;
+    if (shadow) shadow.rotation.y = pivot.rotation.y;
     renderer.render(scene, camera);
-    if (!hasRendered) {
-      hasRendered = true;
-      stage.classList.add('is-model-ready');
-      details.hidden = false;
-    }
     lastFrame = moving ? time : 0;
     if (moving) requestRender();
   }
@@ -171,26 +154,76 @@ async function mountViewer(renderer) {
     }
   });
 
-  function updateHint() {
-    if (!hover.matches) {
-      controls.textContent = 'Arrastra para girar 360°';
-    } else {
-      controls.textContent = 'Arrastra o usa ← y → para girar 360°';
+  function loadModel({ url, orientation = 0 }) {
+    if (!models.has(url)) {
+      const pending = loader.loadAsync(url).then(({ scene: car }) => {
+        const model = new THREE.Group();
+        car.rotation.y += orientation;
+        model.add(car);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = bounds.getSize(new THREE.Vector3());
+        const scale = 3.8 / Math.max(size.x, size.y, size.z);
+        model.scale.setScalar(scale);
+        model.position.copy(bounds.getCenter(new THREE.Vector3()).multiplyScalar(-scale));
+        return { model, shadow: createContactShadow(size, scale) };
+      }).catch((error) => {
+        models.delete(url);
+        throw error;
+      });
+      models.set(url, pending);
     }
+    return models.get(url);
+  }
+
+  async function show(car) {
+    const request = ++currentRequest;
+    const next = await loadModel(car);
+    if (disposed || request !== currentRequest) return;
+
+    if (shadow) scene.remove(shadow);
+    shadow = next.shadow;
+    scene.add(shadow);
+    pivot.clear();
+    pivot.add(next.model);
+    dragYaw = yaw = restYaw;
+    pitch = restPitch;
+    pivot.rotation.set(restPitch, restYaw, 0);
+    canvas.setAttribute('aria-label', `Modelo 3D: ${car.name}`);
+    resize();
+    cancelAnimationFrame(frame);
+    render(performance.now());
   }
 
   reducedMotion.addEventListener('change', resetHover);
-  hover.addEventListener('change', updateHint);
-  updateHint();
   stage.append(canvas);
-  new ResizeObserver(resize).observe(stage);
-  resize();
-}
+  const observer = new ResizeObserver(resize);
+  observer.observe(stage);
 
-const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-try {
-  await mountViewer(renderer);
-} catch (error) {
-  renderer.dispose();
-  throw error;
+  function dispose() {
+    disposed = true;
+    observer.disconnect();
+    reducedMotion.removeEventListener('change', resetHover);
+    cancelAnimationFrame(frame);
+    for (const pending of models.values()) {
+      pending.then(({ model, shadow: modelShadow }) => {
+        const resources = new Set([modelShadow.geometry, modelShadow.material, modelShadow.material.map]);
+        model.traverse((object) => {
+          if (!object.isMesh) return;
+          resources.add(object.geometry);
+          for (const material of [].concat(object.material)) {
+            resources.add(material);
+            for (const value of Object.values(material)) {
+              if (value?.isTexture) resources.add(value);
+            }
+          }
+        });
+        resources.forEach((resource) => resource.dispose());
+      }).catch(() => {});
+    }
+    environment.dispose();
+    renderer.dispose();
+    canvas.remove();
+  }
+
+  return { show, dispose };
 }

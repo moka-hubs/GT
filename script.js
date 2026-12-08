@@ -44,12 +44,6 @@ export function observeLanding(sections, reportActiveSection) {
     document.addEventListener('animationcancel', finishReveal);
   }
 
-  if ('WebGL2RenderingContext' in window) {
-    import('./auto-viewer.js').catch((error) => {
-      console.warn('No se pudo mostrar el modelo 3D.', error);
-    });
-  }
-
   return () => {
     headerObserver?.disconnect();
     revealObserver?.disconnect();
