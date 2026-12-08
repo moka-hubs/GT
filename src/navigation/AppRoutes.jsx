@@ -5,6 +5,7 @@ import Landing from '../pages/Landing.jsx';
 const sections = [
   { path: '/', id: 'inicio', label: 'Inicio' },
   { path: '/historia', id: 'historia', label: 'Su historia' },
+  { path: '/fast-fest', id: 'fastfest', label: 'Fast Fest' },
   { path: '/tito-games', id: 'titogames', label: 'Tito Games' },
   { path: '/contacto', id: 'contacto', label: 'Contacto' }
 ];
@@ -17,9 +18,10 @@ function SectionRoute({ sectionId }) {
     // Los enlaces anteriores a /#historia, /#titogames y /#contacto siguen funcionando.
     const legacySection = pathname === '/' && sections.find(({ id }) => hash === `#${id}`);
     const section = document.getElementById(legacySection ? legacySection.id : sectionId);
+    const scrollTarget = section.querySelector(':scope > [data-scroll-target]') ?? section;
 
     if (navigationType !== 'POP') section.focus({ preventScroll: true });
-    section.scrollIntoView({ behavior: navigationType === 'POP' ? 'instant' : 'auto' });
+    scrollTarget.scrollIntoView({ behavior: navigationType === 'POP' ? 'instant' : 'auto' });
   }, [key, hash, pathname, navigationType, sectionId]);
 
   return null;

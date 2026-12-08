@@ -2,6 +2,8 @@ import React, { useLayoutEffect, useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { observeLanding } from '../navigation/observeLanding.js';
 import Hero from '../features/garage/Hero.jsx';
+import FastFestGallery from '../features/fast-fest/FastFestGallery.jsx';
+import GamesTrailer from '../features/tito-games/GamesTrailer.jsx';
 import logo from '../assets/images/logo.png';
 import portrait from '../assets/images/tio-tito-13c.webp';
 import gamesLogo from '../assets/images/tito-games-logo.webp';
@@ -33,27 +35,38 @@ export default function Landing({ sections }) {
       <Hero />
 
       <section className="story" id="historia" tabIndex={-1} aria-labelledby="story-title">
-        <div className="story-inner wrap" data-reveal>
-          <div className="story-copy">
-            <p className="section-label"><span></span> Su historia</p>
-            <h2 id="story-title">Al volante<br />con el Tío Tito.</h2>
-            <p>Héctor Hernán Peña Meneses, más conocido como el Tío Tito, es un ingeniero industrial, empresario y creador de contenido chileno. Antes de dedicarse a las redes, trabajó en logística y operaciones.</p>
-
-            <h3>Los primeros videos: un Camaro y TikTok</h3>
-            <p>Durante la pandemia empezó a publicar videos sobre su Chevrolet Camaro modificado. En sus transmisiones de TikTok, sus seguidores le decían «tío» al pedirle que mostrara sus autos. De ahí surgió el apodo que terminó adoptando en redes.</p>
-
-            <h3>De los videos a los encuentros tuerca</h3>
-            <p>Su contenido se amplió a los deportivos, las modificaciones mecánicas y las opiniones sobre autos de uso diario. También se involucró en la organización de encuentros automotrices como Fast Fest.</p>
-
-            <h3>Tito Games en YouTube</h3>
-            <p>En septiembre de 2026 estrenó Tito Games en su canal de YouTube. Inspirado en <i>Beast Games</i>, el programa reunió a 400 participantes en pruebas de habilidad y estrategia.</p>
-            <a className="text-link" href="https://www.youtube.com/@tiotitogt">Ver su canal de YouTube <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" /></svg></a>
+        <div className="story-start wrap" data-scroll-target>
+          <div className="story-inner" data-reveal>
+            <div className="story-copy">
+              <p className="section-label"><span></span> Su historia</p>
+              <h2 id="story-title">Al volante<br />con el Tío Tito.</h2>
+              <p>Héctor Hernán Peña Meneses, más conocido como el Tío Tito, es un ingeniero industrial, empresario y creador de contenido chileno. Antes de dedicarse a las redes, trabajó en logística y operaciones.</p>
+            </div>
+            <figure className="story-portrait">
+              <img src={portrait} alt="Héctor Peña, el Tío Tito, sentado en el estudio de Only Comparini" width="800" height="450" loading="lazy" decoding="async" />
+              <figcaption>Imagen de <a href="https://www.13.cl/c/programas/only-comparini/capitulos/tio-tito-conoce-al-influencer-automotriz-que-prepara-reality">Only Comparini, 13C</a></figcaption>
+            </figure>
+            <div className="story-chapters">
+              <div>
+                <h3>Los primeros videos: un Camaro y TikTok</h3>
+                <p>Durante la pandemia empezó a publicar videos sobre su Chevrolet Camaro modificado. En sus transmisiones de TikTok, sus seguidores le decían «tío» al pedirle que mostrara sus autos. De ahí surgió el apodo que terminó adoptando en redes.</p>
+              </div>
+              <div>
+                <h3>De los videos a los encuentros tuerca</h3>
+                <p>Su contenido se amplió a los deportivos, las modificaciones mecánicas y las opiniones sobre autos de uso diario. También se involucró en la organización de encuentros automotrices como Fast Fest.</p>
+              </div>
+              <div>
+                <h3>Tito Games en YouTube</h3>
+                <p>En septiembre de 2026 estrenó Tito Games en su canal de YouTube. Inspirado en <i>Beast Games</i>, el programa reunió a 400 participantes en pruebas de habilidad y estrategia.</p>
+              </div>
+              <a className="text-link" href="https://www.youtube.com/@tiotitogt">Ver su canal de YouTube <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" /></svg></a>
+            </div>
           </div>
-          <figure className="story-portrait">
-            <img src={portrait} alt="Héctor Peña, el Tío Tito, sentado en el estudio de Only Comparini" width="800" height="450" loading="lazy" decoding="async" />
-            <figcaption>Imagen de <a href="https://www.13.cl/c/programas/only-comparini/capitulos/tio-tito-conoce-al-influencer-automotriz-que-prepara-reality">Only Comparini, 13C</a></figcaption>
-          </figure>
         </div>
+      </section>
+
+      <section className="fastfest" id="fastfest" tabIndex={-1} aria-labelledby="fastfest-title">
+        <FastFestGallery />
       </section>
 
       <section className="titogames" id="titogames" tabIndex={-1} aria-labelledby="games-title">
@@ -65,6 +78,7 @@ export default function Landing({ sections }) {
             <a className="text-link" href="https://www.youtube.com/playlist?list=PLFa30Gcy2C6s">Ver Tito Games en YouTube <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" /></svg></a>
           </div>
           <img className="games-image" src={gamesLogo} alt="Logo de Tito Games en naranja y azul neón" width="1200" height="767" loading="lazy" decoding="async" />
+          <GamesTrailer />
         </div>
       </section>
 
@@ -118,7 +132,11 @@ export default function Landing({ sections }) {
           <span>TioTito<span className="brand-gt">GT</span></span>
         </Link>
         <p className="footer-copyright">Copyright © 2026 Tito GT</p>
-        <p className="model-credit">Ferrari 3D adaptado de <a href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6">vicent091036</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</p>
+        <p className="model-credit">
+          <a href="https://sketchfab.com/3d-models/2026-ferrari-849-testarossa-6e0619a84ef746998989d633a33a1851">Ferrari 849 Testarossa</a> por{' '}
+          <a href="https://sketchfab.com/ddiaz-design">Ddiaz Design</a> · Optimizado para web ·{' '}
+          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+        </p>
         <Link to="/">Volver al inicio <span aria-hidden="true">↑</span></Link>
       </div>
     </footer>

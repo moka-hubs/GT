@@ -27,6 +27,34 @@ function createContactShadow(size, scale) {
   return shadow;
 }
 
+function createLicensePlates({ text, mounts }) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 100;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#f4f4ee';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.strokeStyle = '#191919';
+  context.lineWidth = 4;
+  context.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
+  context.fillStyle = '#191919';
+  context.font = 'bold 65px system-ui, sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(text, canvas.width / 2, canvas.height / 2, canvas.width - 32);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.78 });
+
+  return mounts.map(({ center, width, height, rotationY }) => {
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+    plate.position.set(...center);
+    plate.rotation.y = rotationY;
+    return plate;
+  });
+}
+
 export function createAutoViewer(stage) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -52,9 +80,11 @@ export function createAutoViewer(stage) {
   scene.add(keyLight);
 
   const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 50);
+  const cameraPitchAxis = new THREE.Vector3(1, 0, 0);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.03;
+  renderer.transmissionResolutionScale = 0.5;
 
   const canvas = renderer.domElement;
   canvas.className = 'auto-viewer';
@@ -64,30 +94,48 @@ export function createAutoViewer(stage) {
 
   const restYaw = -0.93;
   const restPitch = 0.04;
-  pivot.rotation.set(restPitch, restYaw, 0);
+  pivot.rotation.y = restYaw;
   let dragYaw = restYaw;
   let yaw = restYaw;
   let pitch = restPitch;
+  let viewPitch = restPitch;
+  let distance = 6.15;
   let pointerId = null;
   let lastX = 0;
   let frame = 0;
   let lastFrame = 0;
+  let autoRotate = false;
+  let modelReady = false;
+  let stageVisible = !('IntersectionObserver' in window);
+  let mouseOver = false;
+  let resumeTimer = 0;
 
   function render(time) {
     frame = 0;
     const elapsed = lastFrame ? (time - lastFrame) / 1000 : 1 / 60;
+    const spinning = autoRotate && modelReady && stageVisible && !document.hidden &&
+      !mouseOver && pointerId === null && !resumeTimer;
+    if (spinning) {
+      const step = 0.24 * Math.min(elapsed, 0.05);
+      dragYaw += step;
+      yaw += step;
+      pivot.rotation.y += step;
+    }
     const follow = reducedMotion.matches ? 1 : 1 - Math.exp(-12 * elapsed);
     pivot.rotation.y = THREE.MathUtils.lerp(pivot.rotation.y, yaw, follow);
-    pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, pitch, follow);
-    const moving = Math.abs(pivot.rotation.y - yaw) + Math.abs(pivot.rotation.x - pitch) > 0.001;
+    viewPitch = THREE.MathUtils.lerp(viewPitch, pitch, follow);
+    const moving = Math.abs(pivot.rotation.y - yaw) + Math.abs(viewPitch - pitch) > 0.001;
     if (!moving) {
       pivot.rotation.y = yaw;
-      pivot.rotation.x = pitch;
+      viewPitch = pitch;
     }
+    // La vista cambia de altura sin inclinar el auto a través de su sombra.
+    camera.position.set(0, distance * 0.21, distance).applyAxisAngle(cameraPitchAxis, -viewPitch);
+    camera.lookAt(0, -0.04, 0);
     if (shadow) shadow.rotation.y = pivot.rotation.y;
     renderer.render(scene, camera);
-    lastFrame = moving ? time : 0;
-    if (moving) requestRender();
+    lastFrame = moving || spinning ? time : 0;
+    if (moving || spinning) requestRender();
   }
 
   function requestRender() {
@@ -98,9 +146,7 @@ export function createAutoViewer(stage) {
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height) return;
     camera.aspect = width / height;
-    const distance = Math.max(6.15, 8.4 / camera.aspect);
-    camera.position.set(0, distance * 0.21, distance);
-    camera.lookAt(0, -0.04, 0);
+    distance = Math.max(6.15, 8.4 / camera.aspect);
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     requestRender();
@@ -117,6 +163,22 @@ export function createAutoViewer(stage) {
     resetHover();
   }
 
+  function delayAutoRotate() {
+    clearTimeout(resumeTimer);
+    resumeTimer = window.setTimeout(() => {
+      resumeTimer = 0;
+      requestRender();
+    }, 1500);
+  }
+
+  function setAutoRotate(enabled) {
+    autoRotate = enabled;
+    requestRender();
+  }
+
+  canvas.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') mouseOver = true;
+  });
   canvas.addEventListener('pointermove', (event) => {
     if (event.pointerId === pointerId) {
       turn((event.clientX - lastX) * 0.016);
@@ -129,7 +191,9 @@ export function createAutoViewer(stage) {
     }
   });
   canvas.addEventListener('pointerleave', (event) => {
-    if (event.pointerType === 'mouse' && pointerId === null) resetHover();
+    if (event.pointerType !== 'mouse') return;
+    mouseOver = false;
+    if (pointerId === null) resetHover();
   });
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || pointerId !== null) return;
@@ -138,23 +202,32 @@ export function createAutoViewer(stage) {
     dragYaw = yaw;
     canvas.setPointerCapture(pointerId);
   });
-  canvas.addEventListener('lostpointercapture', (event) => {
+  function finishDrag(event) {
     if (event.pointerId !== pointerId) return;
     pointerId = null;
+    if (event.pointerType === 'mouse') {
+      mouseOver = document.elementFromPoint(event.clientX, event.clientY) === canvas;
+    }
+    delayAutoRotate();
     resetHover();
-  });
+  }
+  canvas.addEventListener('pointerup', finishDrag);
+  canvas.addEventListener('pointercancel', finishDrag);
+  canvas.addEventListener('lostpointercapture', finishDrag);
   canvas.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
+      delayAutoRotate();
       turn(event.key === 'ArrowLeft' ? -0.15 : 0.15);
     } else if (event.key === 'Home') {
       event.preventDefault();
+      delayAutoRotate();
       dragYaw += THREE.MathUtils.euclideanModulo(restYaw - dragYaw + Math.PI, 2 * Math.PI) - Math.PI;
       resetHover();
     }
   });
 
-  function loadModel({ url, orientation = 0 }) {
+  function loadModel({ url, orientation = 0, licensePlate }) {
     if (!models.has(url)) {
       const pending = loader.loadAsync(url).then(({ scene: car }) => {
         const model = new THREE.Group();
@@ -165,7 +238,10 @@ export function createAutoViewer(stage) {
         const scale = 3.8 / Math.max(size.x, size.y, size.z);
         model.scale.setScalar(scale);
         model.position.copy(bounds.getCenter(new THREE.Vector3()).multiplyScalar(-scale));
-        return { model, shadow: createContactShadow(size, scale) };
+        const vehicle = new THREE.Group();
+        vehicle.add(model);
+        if (licensePlate) vehicle.add(...createLicensePlates(licensePlate));
+        return { model: vehicle, shadow: createContactShadow(size, scale), prepared: false };
       }).catch((error) => {
         models.delete(url);
         throw error;
@@ -175,8 +251,31 @@ export function createAutoViewer(stage) {
     return models.get(url);
   }
 
+  async function preload(car) {
+    const next = await loadModel(car);
+    if (disposed || !modelReady || next.prepared) return;
+
+    // Subir sus texturas y geometría a la GPU sin reemplazar el auto visible.
+    const target = new THREE.WebGLRenderTarget(128, 96);
+    const previousTarget = renderer.getRenderTarget();
+    renderer.compile(next.model, camera, scene);
+    pivot.visible = false;
+    scene.add(next.model);
+    try {
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      next.prepared = true;
+    } finally {
+      renderer.setRenderTarget(previousTarget);
+      scene.remove(next.model);
+      pivot.visible = true;
+      target.dispose();
+    }
+  }
+
   async function show(car) {
     const request = ++currentRequest;
+    modelReady = false;
     const next = await loadModel(car);
     if (disposed || request !== currentRequest) return;
 
@@ -186,23 +285,35 @@ export function createAutoViewer(stage) {
     pivot.clear();
     pivot.add(next.model);
     dragYaw = yaw = restYaw;
-    pitch = restPitch;
-    pivot.rotation.set(restPitch, restYaw, 0);
+    pitch = viewPitch = restPitch;
+    pivot.rotation.y = restYaw;
     canvas.setAttribute('aria-label', `Modelo 3D: ${car.name}`);
+    modelReady = true;
+    lastFrame = 0;
     resize();
     cancelAnimationFrame(frame);
     render(performance.now());
+    next.prepared = true;
   }
 
   reducedMotion.addEventListener('change', resetHover);
   stage.append(canvas);
   const observer = new ResizeObserver(resize);
   observer.observe(stage);
+  const visibilityObserver = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
+    stageVisible = entry.isIntersecting;
+    requestRender();
+  }) : null;
+  visibilityObserver?.observe(stage);
+  document.addEventListener('visibilitychange', requestRender);
 
   function dispose() {
     disposed = true;
     observer.disconnect();
+    visibilityObserver?.disconnect();
+    document.removeEventListener('visibilitychange', requestRender);
     reducedMotion.removeEventListener('change', resetHover);
+    clearTimeout(resumeTimer);
     cancelAnimationFrame(frame);
     for (const pending of models.values()) {
       pending.then(({ model, shadow: modelShadow }) => {
@@ -225,5 +336,5 @@ export function createAutoViewer(stage) {
     canvas.remove();
   }
 
-  return { show, dispose };
+  return { show, preload, setAutoRotate, dispose };
 }
