@@ -1,13 +1,13 @@
 @font-face {
   font-family: Saira;
-  src: url("assets/saira-latin.woff2") format("woff2");
+  src: url("../assets/fonts/saira/saira-latin.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: Saira;
-  src: url("assets/saira-italic-latin.woff2") format("woff2");
+  src: url("../assets/fonts/saira/saira-italic-latin.woff2") format("woff2");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -15,7 +15,7 @@
 
 @font-face {
   font-family: "Saira Display";
-  src: url("assets/saira-display-italic.woff2") format("woff2");
+  src: url("../assets/fonts/saira/saira-display-italic.woff2") format("woff2");
   font-weight: 800;
   font-style: italic;
   font-display: swap;

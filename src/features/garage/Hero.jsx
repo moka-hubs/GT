@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import revuelto from './assets/lambo1-web.glb?url';
-import revueltoPoster from './assets/revuelto-poster.webp';
-import ferrari from './assets/ferrari-458-web.glb?url';
-import ferrariPoster from './assets/ferrari-458-poster.webp';
+import revuelto from '../../assets/garage/models/lambo1-web.glb?url';
+import revueltoPoster from '../../assets/garage/posters/revuelto-poster.webp';
+import ferrari from '../../assets/garage/models/ferrari-458-web.glb?url';
+import ferrariPoster from '../../assets/garage/posters/ferrari-458-poster.webp';
 
 const cars = [
   { id: 'revuelto', name: 'Lamborghini Revuelto', url: revuelto, poster: revueltoPoster },

@@ -1,7 +1,6 @@
 import React, { useLayoutEffect } from 'react';
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
-import Landing from './Landing.jsx';
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import Landing from '../pages/Landing.jsx';
 
 const sections = [
   { path: '/', id: 'inicio', label: 'Inicio' },
@@ -26,10 +25,8 @@ function SectionRoute({ sectionId }) {
   return null;
 }
 
-window.history.scrollRestoration = 'manual';
-
-createRoot(document.getElementById('root')).render(
-  <BrowserRouter>
+export default function AppRoutes() {
+  return (
     <Routes>
       <Route element={<Landing sections={sections} />}>
         {sections.map(({ path, id }) => (
@@ -38,5 +35,5 @@ createRoot(document.getElementById('root')).render(
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
-  </BrowserRouter>
-);
+  );
+}

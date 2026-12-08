@@ -1,10 +1,10 @@
 import React, { useLayoutEffect, useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import { observeLanding } from './script.js';
-import logo from './logo.png';
-import Hero from './Hero.jsx';
-import portrait from './assets/tio-tito-13c.webp';
-import gamesLogo from './assets/tito-games-logo.webp';
+import { observeLanding } from '../navigation/observeLanding.js';
+import Hero from '../features/garage/Hero.jsx';
+import logo from '../assets/images/logo.png';
+import portrait from '../assets/images/tio-tito-13c.webp';
+import gamesLogo from '../assets/images/tito-games-logo.webp';
 
 export default function Landing({ sections }) {
   const [activeSection, setActiveSection] = useState('inicio');
