@@ -1,16 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { fastFestPhotos } from './photos.js';
+import { fastFestPhotos, fastFestPreview } from './photos.js';
 
 function Photo({ photo, index, thumbnail = false }) {
   if (photo.src) {
     return (
       <img
-        src={photo.src}
+        src={thumbnail ? (photo.thumb ?? photo.src) : photo.src}
         alt={photo.alt ?? photo.label}
-        loading="lazy"
+        loading={thumbnail || index > 0 ? 'lazy' : 'eager'}
         decoding="async"
         draggable={false}
+        style={photo.position ? { objectPosition: photo.position } : undefined}
       />
     );
   }
@@ -108,16 +109,16 @@ export default function FastFestGallery() {
             <h2 id="fastfest-title">Así se vive<br />Fast Fest.</h2>
           </div>
           <div className="fastfest-intro">
-            <p>El encuentro que reúne autos, música y comunidad en una misma jornada. Aquí iremos sumando las postales de cada edición.</p>
+            <p>El encuentro que reúne autos, música y comunidad en una misma jornada. Estas son las postales de la última edición.</p>
             <button className="text-link gallery-open" type="button" onClick={(event) => openGallery(0, event.currentTarget)}>
-              Ver galería completa
+              Ver galería completa · {total} fotos
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" /></svg>
             </button>
           </div>
         </div>
 
         <div className="fastfest-grid">
-          {fastFestPhotos.map((photo, index) => (
+          {fastFestPreview.map((photo, index) => (
             <button
               key={photo.label}
               className="fastfest-tile"
