@@ -4,6 +4,7 @@ import Landing from '../pages/Landing.jsx';
 
 const sections = [
   { path: '/', id: 'inicio', label: 'Inicio' },
+  { path: '/garaje', id: 'garaje', label: 'Garaje' },
   { path: '/historia', id: 'historia', label: 'Su historia' },
   { path: '/fast-fest', id: 'fastfest', label: 'Fast Fest' },
   { path: '/tito-games', id: 'titogames', label: 'Tito Games' },
